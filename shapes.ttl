@@ -1,0 +1,303 @@
+@prefix sh:    <http://www.w3.org/ns/shacl#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix crm:   <http://erlangen-crm.org/current/> .
+@prefix vrti:  <https://www.w3id.org/virtual-treasury/ontology#> .
+@prefix dc:    <http://purl.org/dc/terms/> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ogcgs: <http://www.opengis.net/ont/geosparql#> .
+
+# Person shape
+
+vrti:PersonShape
+  a sh:NodeShape ;
+  sh:targetClass crm:E21_Person ;
+
+  # Must have at least one appellation identifier
+  sh:property [
+    sh:path crm:P1_is_identified_by ;
+    sh:minCount 1 ;
+    sh:node vrti:AppellationShape ;
+  ] ;
+
+  # Gender
+  sh:property [
+      sh:path crm:P2_has_type ;
+      sh:minCount 1 ;
+      sh:maxCount 1 ;
+      sh:in ( vrti:Male vrti:Female) ;
+  ] ;
+
+
+  # Optional depiction (image)
+  sh:property [
+    sh:path crm:P62i_is_depicted_by ;
+    sh:class crm:E24_Physical_Human-Made_Thing ;
+    sh:minCount 0 ;
+  ] ;
+
+  # Listed in an authority doc (DIB record)
+  sh:property [
+    sh:path crm:P71i_is_listed_in ;
+    sh:class crm:E32_Authority_Document ;
+    sh:minCount 0 ;
+  ] ;
+
+  # Contributor
+  sh:property [
+    sh:path dc:contributor ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+
+  # sameAs to external identifier (e.g., Wikidata)
+  sh:property [
+    sh:path owl:sameAs ;
+    sh:minCount 0 ;
+  ] ;
+
+  # Dictionary of Irish Biography Identifier
+  sh:property [
+    sh:path vrti:DIB_ID ;
+    sh:datatype xsd:string ;
+    sh:minCount 0 ;
+    sh:maxCount 1 ;
+  ] ;
+
+  sh:property [
+    sh:path vrti:VRTI_REF_ID ;
+    sh:datatype xsd:string ;
+    sh:minCount 0 ;
+    sh:maxCount 1 ;
+  ] ;
+
+  sh:property [
+    sh:path vrti:VRTI_ERA ;
+    sh:minCount 0 ;
+    sh:maxCount 1 ;
+  ] ;
+
+  sh:property [
+    sh:path vrti:century ;
+    sh:class crm:E61_Time_Primitive ;
+    sh:minCount 0 ;
+    sh:maxCount 1 ;
+  ] .
+
+
+# Appellation shape (for forename/surname/name nodes)
+
+vrti:AppellationShape
+  a sh:NodeShape ;
+  sh:targetClass crm:E41_Appellation ;
+
+  sh:property [
+    sh:path rdfs:label ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+  ] ;
+
+  sh:property [
+    sh:path crm:P2_has_type ;
+    sh:minCount 0 ;
+    sh:maxCount 1 ;
+  ] ;
+
+  sh:property [
+    sh:path crm:P139_has_alternative_form ;
+    sh:class crm:E41_Appellation ;
+    sh:minCount 0 ;
+  ] .
+
+
+# Birth / Death event shapes
+
+vrti:BirthShape
+  a sh:NodeShape ;
+  sh:targetClass crm:E67_Birth ;
+
+  sh:property [
+    sh:path crm:P4_has_time-span ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+
+  sh:property [
+    sh:path crm:P7_took_place_at ;
+    sh:minCount 0 ;
+  ] ;
+
+  sh:property [
+    sh:path crm:P98_brought_into_life ;
+    sh:class crm:E21_Person ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] .
+
+vrti:DeathShape
+  a sh:NodeShape ;
+  sh:targetClass crm:E69_Death ;
+
+  sh:property [
+    sh:path crm:P4_has_time-span ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+
+  sh:property [
+    sh:path crm:P7_took_place_at ;
+    sh:minCount 0 ;
+  ] ;
+
+  sh:property [
+    sh:path crm:P93_took_out_of_existence ;
+    sh:class crm:E21_Person ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] .
+
+
+# Authority document shape
+
+vrti:AuthorityDocumentShape
+  a sh:NodeShape ;
+  sh:targetClass crm:E32_Authority_Document ;
+
+  sh:property [
+    sh:path crm:P2_has_type ;
+    sh:minCount 0 ;
+    sh:maxCount 1 ;
+  ] ;
+
+  sh:property [
+    sh:path crm:P71_lists ;
+    sh:class crm:E21_Person ;
+    sh:minCount 0 ;
+  ] ;
+
+  sh:property [
+    sh:path dc:contributor ;
+    sh:minCount 0 ;
+  ] ;
+
+  sh:property [
+    sh:path rdfs:seeAlso ;
+    sh:minCount 0 ;
+  ] .
+
+
+
+# Place Shape
+
+vrti:PlaceShape
+  a sh:NodeShape ;
+  sh:targetClass crm:E53_Place ;
+
+  # At least one multilingual label
+  sh:property [
+    sh:path rdfs:label ;
+    sh:datatype rdf:langString ;
+    sh:minCount 1 ;
+  ] ;
+
+  # One or more identifiers
+  sh:property [
+    sh:path crm:P1_is_identified_by ;
+    sh:minCount 1 ;
+  ] ;
+
+  # Exactly one preferred identifier
+  sh:property [
+    sh:path crm:P48_has_preferred_identifier ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+
+  # One or more place types (e.g. PresentDayCounty)
+  sh:property [
+    sh:path crm:P2_has_type ;
+    sh:minCount 1 ;
+  ] ;
+
+  # Optional spatial containment
+  sh:property [
+    sh:path crm:P89_falls_within ;
+    sh:minCount 0 ;
+  ] ;
+
+  # One or more spatial dimensions
+  sh:property [
+    sh:path crm:P43_has_dimension ;
+    sh:minCount 1 ;
+  ] ;
+
+  # Exactly one geometry
+  sh:property [
+    sh:path ogcgs:hasGeometry ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+
+  # Optional bounding box
+  sh:property [
+    sh:path ogcgs:hasBoundingBox ;
+    sh:minCount 0 ;
+    sh:maxCount 1 ;
+  ] ;
+
+  # Optional centroid
+  sh:property [
+    sh:path ogcgs:hasCentroid ;
+    sh:minCount 0 ;
+    sh:maxCount 1 ;
+  ] ;
+
+  # Optional metric area
+  sh:property [
+    sh:path ogcgs:hasMetricArea ;
+    sh:datatype xsd:float ;
+    sh:minCount 0 ;
+    sh:maxCount 1 ;
+  ] ;
+
+  # Optional depictions or references
+  sh:property [
+    sh:path crm:P67i_is_referred_to_by ;
+    sh:minCount 0 ;
+  ] ;
+
+  # Optional authority listings
+  sh:property [
+    sh:path crm:P71i_is_listed_in ;
+    sh:minCount 0 ;
+  ] ;
+
+  # Optional external equivalences
+  sh:property [
+    sh:path owl:sameAs ;
+    sh:minCount 0 ;
+  ] ;
+
+  # Optional OSI identifier
+  sh:property [
+    sh:path vrti:OsiIdentifier ;
+    sh:datatype xsd:int ;
+    sh:minCount 0 ;
+    sh:maxCount 1 ;
+  ] ;
+
+  # Optional OSM identifier
+  sh:property [
+    sh:path vrti:OsmIdentifier ;
+    sh:datatype xsd:int ;
+    sh:minCount 0 ;
+    sh:maxCount 1 ;
+  ] ;
+
+  # Required internal VRTI identifier
+  sh:property [
+    sh:path vrti:VRTI_REF_ID ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] .
